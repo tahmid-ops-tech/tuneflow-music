@@ -307,10 +307,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
 
           const Divider(height: 24),
-          _sectionHeader('About TuneFlow'),
+          _sectionHeader('About Muzic'),
           const ListTile(
             leading: Icon(Icons.info_outline),
-            title: Text('TuneFlow v1.1.0'),
+            title: Text('Muzic v1.2.0'),
             subtitle: Text(
               'Uses official Google OAuth, YouTube Data API v3, embedded YouTube IFrame Player, and LRCLIB synced lyrics.',
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),

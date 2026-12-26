@@ -15,7 +15,7 @@ class AudioNotificationHandler extends BaseAudioHandler with SeekHandler {
       id: track.id,
       title: track.title,
       artist: track.artist,
-      album: track.album ?? 'TuneFlow',
+      album: track.album ?? 'Muzic',
       duration: track.duration > Duration.zero ? track.duration : null,
       artUri: Uri.tryParse(track.highResThumbnail),
     ));

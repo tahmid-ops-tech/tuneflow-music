@@ -1,4 +1,4 @@
-name: Build TuneFlow APK
+name: Build Muzic APK
 
 on:
   push:
@@ -54,33 +54,32 @@ jobs:
       - name: Copy APK & extract SHA-1 fingerprint
         id: apkinfo
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk TuneFlow-v1.1.0.apk
-          SHA1=$(keytool -printcert -jarfile TuneFlow-v1.1.0.apk | grep -m1 "SHA1:" | sed 's/.*SHA1: //')
+          cp build/app/outputs/flutter-apk/app-release.apk Muzic-v1.2.0.apk
+          SHA1=$(keytool -printcert -jarfile Muzic-v1.2.0.apk | grep -m1 "SHA1:" | sed 's/.*SHA1: //')
           echo "sha1=$SHA1" >> "$GITHUB_OUTPUT"
           echo "APK SHA-1: $SHA1"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TuneFlow-APK
-          path: TuneFlow-v1.1.0.apk
+          name: Muzic-APK
+          path: Muzic-v1.2.0.apk
           retention-days: 90
 
       - name: Publish GitHub Release
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.1.0' }}
-          name: TuneFlow ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.1.0' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.2.0' }}
+          name: Muzic ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.2.0' }}
           body: |
-            ## TuneFlow v1.1.0 — Spotify-style YouTube Music APK
+            ## Muzic v1.2.0 — Spotify-style YouTube Music APK
 
-            Download **`TuneFlow-v1.1.0.apk`** below and install it on your Android device (Android 6.0+).
+            Download **`Muzic-v1.2.0.apk`** below and install it on your Android device (Android 6.0+).
 
-            ### What's New in v1.1.0
-            - **Fixed Google Sign-In!** Added **Browser Code Sign-In (Google OAuth 2.0 Device Flow)** — connect your YouTube account with **no SHA-1 fingerprint and no APK rebuild**!
-            - Clearer Sign-In error display & setup guide inside Settings.
-            - Automatic SHA-1 fingerprint printed below for optional native sign-in.
+            ### What's New in v1.2.0
+            - Renamed app to **Muzic** (launcher label, notifications, and UI).
+            - Includes custom neon music launcher icon and **Browser Code Google Sign-In** (no SHA-1 required!).
 
             ### APK Signing SHA-1 (for optional Native Google Sign-In)
             ```
@@ -93,6 +92,6 @@ jobs:
             2. Enable **YouTube Data API v3**.
             3. Configure **OAuth consent screen** and add your Google email under **Test users**.
             4. Go to **Credentials → Create OAuth client ID → TVs and Limited Input devices**.
-            5. Open **TuneFlow → Settings → Sign in with Browser Code**, paste your Client ID & Client Secret, and tap **Get Code**!
-          files: TuneFlow-v1.1.0.apk
+            5. Open **Muzic → Settings → Sign in with Browser Code**, paste your Client ID & Client Secret, and tap **Get Code**!
+          files: Muzic-v1.2.0.apk
           make_latest: true

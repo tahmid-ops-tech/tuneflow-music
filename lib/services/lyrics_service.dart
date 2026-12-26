@@ -6,7 +6,7 @@ import '../utils/formatters.dart';
 class LyricsService {
   static const String _base = 'https://lrclib.net/api';
   static const Map<String, String> _headers = {
-    'User-Agent': 'TuneFlow/1.0 (https://github.com/tahmid-ops-tech/tuneflow-music)',
+    'User-Agent': 'Muzic/1.2 (https://github.com/tahmid-ops-tech/tuneflow-music)',
     'Accept': 'application/json',
   };
 

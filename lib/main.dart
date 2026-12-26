@@ -32,7 +32,7 @@ Future<void> main() async {
       builder: () => AudioNotificationHandler(),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.tahmid.tuneflow.audio',
-        androidNotificationChannelName: 'TuneFlow Music Playback',
+        androidNotificationChannelName: 'Muzic Playback',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
       ),
@@ -66,7 +66,7 @@ class TuneFlowApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'TuneFlow',
+      title: 'Muzic',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
       home: const MainShell(),

@@ -1,4 +1,4 @@
-# TuneFlow — Spotify-Style YouTube Music Player (Flutter APK)
+# Muzic — Spotify-Style YouTube Music Player (Flutter APK)
 
 A sleek Spotify-dark (`#121212` + `#1DB954`) Android music player built with **Flutter**, connecting to your **Google / YouTube account** via the official **YouTube Data API v3** and **YouTube IFrame Player API**.
 
