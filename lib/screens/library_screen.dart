@@ -8,6 +8,7 @@ import '../providers/player_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/create_playlist_dialog.dart';
+import '../widgets/device_signin_dialog.dart';
 import '../widgets/track_options_sheet.dart';
 import '../widgets/track_tile.dart';
 import 'playlist_detail_screen.dart';
@@ -55,8 +56,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     tooltip: 'Sync YouTube',
                     onPressed: () async {
                       if (!auth.isSignedIn) {
-                        final ok = await auth.signIn();
-                        if (!ok) return;
+                        await showDeviceSignInDialog(context);
+                        return;
                       }
                       final token = await auth.getAccessToken();
                       if (token != null) {

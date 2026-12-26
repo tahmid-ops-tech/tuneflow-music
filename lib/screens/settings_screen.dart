@@ -6,6 +6,7 @@ import '../providers/library_provider.dart';
 import '../providers/player_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/device_signin_dialog.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -89,15 +90,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: const Text('Google Sign-In Setup Guide'),
         content: const SingleChildScrollView(
           child: Text(
-            '1. Open Google Cloud Console and create a project.\n\n'
-            '2. Enable "YouTube Data API v3".\n\n'
-            '3. Configure OAuth consent screen & add scope:\n'
-            '   https://www.googleapis.com/auth/youtube.readonly\n\n'
-            '4. Create an Android OAuth 2.0 Client ID using:\n'
-            '   • Package: com.tahmid.tuneflow\n'
-            '   • SHA-1 fingerprint of your signing key\n\n'
-            '5. Download google-services.json (if using Firebase) or just match the SHA-1 on Google Cloud Console.\n\n'
-            '6. Alternatively, paste a YouTube Data API v3 Key in Settings to enable instant search without OAuth.',
+            'METHOD 1 — Browser Code (Recommended, No SHA-1!):\n'
+            '1. Open console.cloud.google.com & create a project.\n'
+            '2. Enable "YouTube Data API v3".\n'
+            '3. OAuth consent screen → add your Google email as a Test user.\n'
+            '4. Credentials → Create OAuth client ID → type: "TVs and Limited Input devices".\n'
+            '5. Tap "Sign in with Browser Code" in Settings, paste Client ID & Secret, and approve in browser!\n\n'
+            'METHOD 2 — Native Sign-In (Optional):\n'
+            'Create an Android OAuth Client ID for package com.tahmid.tuneflow using the SHA-1 printed on the GitHub Release page.\n\n'
+            'METHOD 3 — Quick Search Only:\n'
+            'Paste a YouTube Data API v3 Key in Settings.',
             style: TextStyle(fontSize: 13, height: 1.45, color: AppTheme.textSecondary),
           ),
         ),
@@ -151,16 +153,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               final t = await auth.getAccessToken();
                               if (t != null) await library.syncFromYouTube(accessToken: t);
                             } else if (auth.error != null && mounted) {
-                              _showSetupGuide();
+                              showDeviceSignInDialog(context);
                             }
                           },
                     child: const Text('Sign in', style: TextStyle(fontWeight: FontWeight.w700)),
                   ),
           ),
           if (auth.error != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Text(auth.error!, style: const TextStyle(color: AppTheme.danger, fontSize: 12)),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.danger.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppTheme.danger.withValues(alpha: 0.45)),
+              ),
+              child: Text(
+                auth.error!,
+                style: const TextStyle(color: Colors.white, fontSize: 12.5, height: 1.4),
+              ),
+            ),
+          if (!auth.isSignedIn)
+            ListTile(
+              leading: const Icon(Icons.qr_code_2_rounded, color: AppTheme.accent),
+              title: const Text(
+                'Sign in with Browser Code (Recommended)',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Works without SHA-1 or rebuilding the APK',
+                style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: AppTheme.accent),
+              onTap: () => showDeviceSignInDialog(context),
             ),
           ListTile(
             leading: const Icon(Icons.key_outlined),
@@ -285,7 +310,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _sectionHeader('About TuneFlow'),
           const ListTile(
             leading: Icon(Icons.info_outline),
-            title: Text('TuneFlow v1.0.0'),
+            title: Text('TuneFlow v1.1.0'),
             subtitle: Text(
               'Uses official Google OAuth, YouTube Data API v3, embedded YouTube IFrame Player, and LRCLIB synced lyrics.',
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),

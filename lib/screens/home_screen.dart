@@ -9,6 +9,7 @@ import '../providers/player_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../utils/sample_catalog.dart';
+import '../widgets/device_signin_dialog.dart';
 import '../widgets/playlist_card.dart';
 import '../widgets/track_options_sheet.dart';
 import '../widgets/track_tile.dart';
@@ -40,24 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _signInAndSync() async {
-    final auth = context.read<AuthProvider>();
-    final library = context.read<LibraryProvider>();
-    final ok = await auth.signIn();
-    if (ok) {
-      final token = await auth.getAccessToken();
-      if (token != null) {
-        await library.syncFromYouTube(accessToken: token);
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Synced with your YouTube account!')),
-        );
-      }
-    } else if (auth.error != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Google Sign-In failed. Check Settings for setup guide.')),
-      );
-    }
+    await showDeviceSignInDialog(context);
   }
 
   @override

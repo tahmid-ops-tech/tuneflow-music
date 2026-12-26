@@ -51,39 +51,48 @@ jobs:
       - name: Build Release APK
         run: flutter build apk --release --no-tree-shake-icons
 
-      - name: Copy APK with clean name
-        run: cp build/app/outputs/flutter-apk/app-release.apk TuneFlow-v1.0.0.apk
+      - name: Copy APK & extract SHA-1 fingerprint
+        id: apkinfo
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk TuneFlow-v1.1.0.apk
+          SHA1=$(keytool -printcert -jarfile TuneFlow-v1.1.0.apk | grep -m1 "SHA1:" | sed 's/.*SHA1: //')
+          echo "sha1=$SHA1" >> "$GITHUB_OUTPUT"
+          echo "APK SHA-1: $SHA1"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: TuneFlow-APK
-          path: TuneFlow-v1.0.0.apk
+          path: TuneFlow-v1.1.0.apk
           retention-days: 90
 
       - name: Publish GitHub Release
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
-          name: TuneFlow ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.1.0' }}
+          name: TuneFlow ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.1.0' }}
           body: |
-            ## TuneFlow — Spotify-style YouTube Music APK
+            ## TuneFlow v1.1.0 — Spotify-style YouTube Music APK
 
-            Download **`TuneFlow-v1.0.0.apk`** below and install it on your Android device (Android 6.0+).
+            Download **`TuneFlow-v1.1.0.apk`** below and install it on your Android device (Android 6.0+).
 
-            ### Included Features
-            - Spotify Dark UI (`#121212` + `#1DB954`)
-            - Google Sign-In & YouTube Sync (Playlists, Liked Videos, Subscriptions)
-            - Spotify-style Search + paste any YouTube URL/ID directly
-            - Mini Player + Full Now Playing screen with Album Art / Video toggle
-            - Android Lock-Screen & Notification Media Controls
-            - Synced Lyrics powered by LRCLIB (tap any line to seek!)
-            - Sleep Timer (`10m`–`60m` or End of Track)
-            - Draggable Queue (Up Next), Shuffle & Repeat
-            - Custom Local Playlists & Favorites
-            - Recently Played History & Offline Playlist Metadata Cache
-            - System Equalizer launcher & Playback Speed (`0.5x`–`2.0x`)
-            - Share song links (`youtu.be`)
-          files: TuneFlow-v1.0.0.apk
+            ### What's New in v1.1.0
+            - **Fixed Google Sign-In!** Added **Browser Code Sign-In (Google OAuth 2.0 Device Flow)** — connect your YouTube account with **no SHA-1 fingerprint and no APK rebuild**!
+            - Clearer Sign-In error display & setup guide inside Settings.
+            - Automatic SHA-1 fingerprint printed below for optional native sign-in.
+
+            ### APK Signing SHA-1 (for optional Native Google Sign-In)
+            ```
+            Package: com.tahmid.tuneflow
+            SHA-1: ${{ steps.apkinfo.outputs.sha1 }}
+            ```
+
+            ### How to Connect Your Google / YouTube Account (Recommended — 2 min)
+            1. Open [Google Cloud Console](https://console.cloud.google.com/) and create a project.
+            2. Enable **YouTube Data API v3**.
+            3. Configure **OAuth consent screen** and add your Google email under **Test users**.
+            4. Go to **Credentials → Create OAuth client ID → TVs and Limited Input devices**.
+            5. Open **TuneFlow → Settings → Sign in with Browser Code**, paste your Client ID & Client Secret, and tap **Get Code**!
+          files: TuneFlow-v1.1.0.apk
           make_latest: true
