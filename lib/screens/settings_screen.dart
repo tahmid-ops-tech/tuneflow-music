@@ -153,7 +153,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               final t = await auth.getAccessToken();
                               if (t != null) await library.syncFromYouTube(accessToken: t);
                             } else if (auth.error != null && mounted) {
-                              showDeviceSignInDialog(context);
+                              _showSetupGuide();
                             }
                           },
                     child: const Text('Sign in', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -310,7 +310,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _sectionHeader('About Muzic'),
           const ListTile(
             leading: Icon(Icons.info_outline),
-            title: Text('Muzic v1.2.0'),
+            title: Text('Muzic v1.3.0'),
             subtitle: Text(
               'Uses official Google OAuth, YouTube Data API v3, embedded YouTube IFrame Player, and LRCLIB synced lyrics.',
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),

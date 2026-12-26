@@ -23,6 +23,67 @@ def patch_gradle():
         if path.endswith(".gradle") and "multiDexEnabled" not in content:
             content = content.replace("defaultConfig {", "defaultConfig {\n        multiDexEnabled true")
 
+        # Configure permanent release signing when android/key.properties is provided via CI secrets
+        if os.path.exists("android/key.properties"):
+            if path.endswith(".kts") and "keystoreProperties" not in content:
+                header = (
+                    'import java.util.Properties\n'
+                    'import java.io.FileInputStream\n\n'
+                    'val keystoreProperties = Properties()\n'
+                    'val keystorePropertiesFile = rootProject.file("key.properties")\n'
+                    'if (keystorePropertiesFile.exists()) {\n'
+                    '    keystoreProperties.load(FileInputStream(keystorePropertiesFile))\n'
+                    '}\n\n'
+                )
+                content = header + content
+                signing_block = (
+                    '    signingConfigs {\n'
+                    '        create("release") {\n'
+                    '            keyAlias = keystoreProperties.getProperty("keyAlias")\n'
+                    '            keyPassword = keystoreProperties.getProperty("keyPassword")\n'
+                    '            storeFile = file(keystoreProperties.getProperty("storeFile"))\n'
+                    '            storePassword = keystoreProperties.getProperty("storePassword")\n'
+                    '        }\n'
+                    '    }\n\n'
+                    '    buildTypes {'
+                )
+                content = content.replace("    buildTypes {", signing_block, 1)
+                content = re.sub(
+                    r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
+                    'signingConfig = signingConfigs.getByName("release")',
+                    content,
+                )
+                print(f"Configured release signing in {path}")
+            elif path.endswith(".gradle") and "keystoreProperties" not in content:
+                header = (
+                    "def keystoreProperties = new Properties()\n"
+                    "def keystorePropertiesFile = rootProject.file('key.properties')\n"
+                    "if (keystorePropertiesFile.exists()) {\n"
+                    "    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))\n"
+                    "}\n\n"
+                )
+                content = header + content
+                signing_block = (
+                    "    signingConfigs {\n"
+                    "        release {\n"
+                    "            keyAlias keystoreProperties['keyAlias']\n"
+                    "            keyPassword keystoreProperties['keyPassword']\n"
+                    "            storeFile file(keystoreProperties['storeFile'])\n"
+                    "            storePassword keystoreProperties['storePassword']\n"
+                    "        }\n"
+                    "    }\n\n"
+                    "    buildTypes {"
+                )
+                content = content.replace("    buildTypes {", signing_block, 1)
+                content = content.replace(
+                    "signingConfig = signingConfigs.debug",
+                    "signingConfig = signingConfigs.release",
+                ).replace(
+                    "signingConfig signingConfigs.debug",
+                    "signingConfig signingConfigs.release",
+                )
+                print(f"Configured release signing in {path}")
+
         with open(path, "w", encoding="utf-8") as f:
             f.write(content)
         print(f"Patched {path}")

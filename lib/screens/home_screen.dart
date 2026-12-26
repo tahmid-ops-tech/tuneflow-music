@@ -9,7 +9,6 @@ import '../providers/player_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../utils/sample_catalog.dart';
-import '../widgets/device_signin_dialog.dart';
 import '../widgets/playlist_card.dart';
 import '../widgets/track_options_sheet.dart';
 import '../widgets/track_tile.dart';
@@ -41,7 +40,32 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _signInAndSync() async {
-    await showDeviceSignInDialog(context);
+    final auth = context.read<AuthProvider>();
+    final library = context.read<LibraryProvider>();
+    final ok = await auth.signIn();
+    if (ok) {
+      final token = await auth.getAccessToken();
+      if (token != null) {
+        await library.syncFromYouTube(accessToken: token);
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Signed in & synced with YouTube!')),
+        );
+      }
+      return;
+    }
+    if (!mounted || auth.error == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Add SHA-1 in Google Cloud Console or use Browser Code Sign-In.'),
+        action: SnackBarAction(
+          label: 'Setup',
+          textColor: AppTheme.accent,
+          onPressed: _openSettings,
+        ),
+      ),
+    );
   }
 
   @override

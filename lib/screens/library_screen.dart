@@ -8,7 +8,6 @@ import '../providers/player_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/create_playlist_dialog.dart';
-import '../widgets/device_signin_dialog.dart';
 import '../widgets/track_options_sheet.dart';
 import '../widgets/track_tile.dart';
 import 'playlist_detail_screen.dart';
@@ -56,8 +55,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     tooltip: 'Sync YouTube',
                     onPressed: () async {
                       if (!auth.isSignedIn) {
-                        await showDeviceSignInDialog(context);
-                        return;
+                        final ok = await auth.signIn();
+                        if (!ok) {
+                          if (mounted && auth.error != null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Sign-In needs SHA-1 setup in Settings (or Browser Code).'),
+                              ),
+                            );
+                          }
+                          return;
+                        }
                       }
                       final token = await auth.getAccessToken();
                       if (token != null) {
