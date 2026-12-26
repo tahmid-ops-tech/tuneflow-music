@@ -1,5 +1,6 @@
 import os
 import re
+import shutil
 import struct
 import zlib
 
@@ -113,9 +114,15 @@ def write_all_icons():
         "mipmap-xxxhdpi": 192,
     }
     for folder, size in densities.items():
-        path = os.path.join("android", "app", "src", "main", "res", folder, "ic_launcher.png")
-        write_png(path, size, size, generate_icon(size))
-        print(f"Generated icon {path} ({size}x{size})")
+        src = os.path.join("android_config", "icons", f"{folder}.png")
+        dst = os.path.join("android", "app", "src", "main", "res", folder, "ic_launcher.png")
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if os.path.exists(src):
+            shutil.copyfile(src, dst)
+            print(f"Copied custom logo icon {src} -> {dst}")
+        else:
+            write_png(dst, size, size, generate_icon(size))
+            print(f"Generated fallback icon {dst} ({size}x{size})")
 
 if __name__ == "__main__":
     patch_gradle()
