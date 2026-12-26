@@ -26,6 +26,24 @@ def patch_gradle():
             f.write(content)
         print(f"Patched {path}")
 
+    # Bump Kotlin Gradle Plugin to 2.1.0 for audio_session 0.2.4+ compilerOptions compatibility
+    for s_path in ["android/settings.gradle.kts", "android/settings.gradle"]:
+        if not os.path.exists(s_path):
+            continue
+        with open(s_path, "r", encoding="utf-8") as f:
+            s_content = f.read()
+        s_content_new = re.sub(
+            r"""(id\s*\(?["']org\.jetbrains\.kotlin\.android["']\)?\s+version\s+["'])[^"']+(["'])""",
+            r"\g<1>2.1.0\g<2>",
+            s_content,
+        )
+        if s_content_new != s_content:
+            with open(s_path, "w", encoding="utf-8") as f:
+                f.write(s_content_new)
+            print(f"Bumped Kotlin Gradle Plugin to 2.1.0 in {s_path}")
+        else:
+            print(f"Kotlin plugin pattern not updated in {s_path}:\n{s_content}")
+
 def write_png(path, width, height, rgba_bytes):
     def chunk(tag, data):
         return (
